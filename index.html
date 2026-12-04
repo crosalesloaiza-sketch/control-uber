@@ -45,7 +45,7 @@ select:focus,input:focus{border-color:var(--blue)}
 .etiqueta{display:block;font-size:13px;color:var(--muted);margin:10px 0 0}
 .caja{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px}
 .subtitulo-resumen{color:var(--muted);font-size:13px;margin:4px 0 12px}
-.fila-resumen{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
+.fila-resumen{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
 .fila-destacada{font-size:18px;font-weight:700;padding-top:12px;margin-top:4px;border-top:1px solid var(--border);border-bottom:none}
 .verde{color:var(--green)}
 .rojo{color:var(--red)}
@@ -159,7 +159,7 @@ button:active{opacity:.85}
 
     <div class="seccion-config">
       <h4>📦 Respaldo de datos</h4>
-      <small>Guardá tus jornadas y tarifas, o recuperalas desde un respaldo.</small>
+      <small>Guardá tus jornadas y costos, o recuperalas desde un respaldo.</small>
 
       <button type="button" class="btn-gris" onclick="exportarArchivo()">📤 EXPORTAR RESPALDO (.json)</button>
       <button type="button" class="btn-gris" onclick="mostrarImportar()">📥 IMPORTAR RESPALDO</button>
@@ -183,7 +183,7 @@ button:active{opacity:.85}
 
     <div class="seccion-config">
       <h4>🗑️ Eliminar historial</h4>
-      <small>Esta acción eliminará todas las jornadas y todas las tarifas guardadas, y no se puede deshacer.</small>
+      <small>Esta acción eliminará todas las jornadas y todos los costos guardados, y no se puede deshacer.</small>
       <button type="button" class="btn-rojo" onclick="borrarTodo(this)">🗑️ BORRAR TODO EL HISTORIAL</button>
       <small style="text-align:center;margin-top:8px;">Tocá una vez y luego otra vez para confirmar.</small>
     </div>
@@ -430,7 +430,7 @@ function agregarTarifa() {
   if (!fechaValida(fecha)) return mostrarAviso('Seleccioná una fecha válida.');
   const ultima = estado.tarifas[estado.tarifas.length - 1];
   if (ultima && fecha <= ultima.fecha) {
-    return mostrarAviso('La fecha debe ser posterior a la última tarifa (' + formatearFechaDMY(ultima.fecha) + ').');
+    return mostrarAviso('La fecha debe ser posterior al último costo (' + formatearFechaDMY(ultima.fecha) + ').');
   }
   if (![cxk, cxm, cxgf].every(esNumero)) return mostrarAviso('Ingresá los tres costos como números válidos.');
 
@@ -440,10 +440,10 @@ function agregarTarifa() {
     limpiarNuevaTarifa();
     cargarDatos(() => {
       mostrar();
-      mostrarAviso('Tarifa agregada ✅');
+      mostrarAviso('Costo agregado ✅');
     });
   };
-  tx.onerror = tx.onabort = () => mostrarAviso('No se pudo guardar la tarifa.');
+  tx.onerror = tx.onabort = () => mostrarAviso('No se pudo guardar el costo.');
 }
 
 // ===================== CONFIGURACIÓN =====================
@@ -483,9 +483,9 @@ function actualizarMontosAutomaticos() {
   const kilometros = leerDecimal($('kilometros').value) || 0;
   const t = tarifaVigente($('fecha').value);
   const m = t && kilometros > 0 ? calcularMontos(kilometros, t) : null;
-  $('gasolina').value = m ? m.gasolina : '';
-  $('mantenimientoJornada').value = m ? m.mantenimiento : '';
-  $('gastosFijosJornada').value = m ? m.gastosFijos : '';
+  $('gasolina').value = m ? m.gasolina : 0;
+  $('mantenimientoJornada').value = m ? m.mantenimiento : 0;
+  $('gastosFijosJornada').value = m ? m.gastosFijos : 0;
 }
 
 // ===================== BASE DE DATOS =====================
@@ -522,7 +522,7 @@ req.onsuccess = () => {
   cargarDatos(() => {
     $('estado-db').textContent = estado.tarifas.length
       ? 'Base de datos lista ✅'
-      : 'Base de datos lista ✅ · Falta agregar una tarifa en Configuración';
+      : 'Base de datos lista ✅';
     mostrar();
   });
 };
@@ -537,6 +537,7 @@ function ponerFechaHoy() {
 }
 
 function abrirRegistro() {
+  if (!estado.editando) actualizarMontosAutomaticos();
   $('modalRegistro').style.display = 'flex';
 }
 
@@ -552,7 +553,8 @@ function limpiarFormulario() {
   $('btnGuardar').textContent = '➕ GUARDAR JORNADA';
   $('btnGuardar').className = 'btn-azul';
   $('modoEdicion').style.display = 'none';
-  ['viajes', 'ingreso', 'kilometros', 'gasolina', 'mantenimientoJornada', 'gastosFijosJornada'].forEach(id => { $(id).value = ''; });
+  ['viajes', 'ingreso', 'kilometros'].forEach(id => { $(id).value = ''; });
+  ['gasolina', 'mantenimientoJornada', 'gastosFijosJornada'].forEach(id => { $(id).value = 0; });
   ponerFechaHoy();
   $('modalRegistro').style.display = 'none';
 }
@@ -629,7 +631,7 @@ function guardar() {
 
   if (!fecha) return mostrarAviso('Seleccioná una fecha');
   if (!tarifaVigente(fecha)) {
-    return mostrarAviso('No hay tarifa vigente para esa fecha. Agregá una tarifa en Configuración con fecha igual o anterior.');
+    return mostrarAviso('No hay costos operativos definidos, puedes hacerlo en configuración.');
   }
   if (ingreso <= 0) return mostrarAviso('El ingreso debe ser mayor a 0');
   if (viajes < 0 || kilometros < 0) return mostrarAviso('Los valores no pueden ser negativos');
@@ -694,11 +696,11 @@ function resumenHTML(t, periodo, promViaje, promJornada) {
         <button type="button" class="btn-ver-detalle" onclick="abrirDetalle()">Ver Detalle</button>
       </div>
       <div class="subtitulo-resumen">${periodo}</div>
-      <div class="fila-resumen"><span>Ingreso</span><b>${colones(t.ingreso)}</b></div>
-      <div class="fila-resumen"><span>Gasolina</span><span class="rojo">- ${colones(t.gasolina)}</span></div>
-      <div class="fila-resumen"><span>Mantenimiento</span><span class="rojo">- ${colones(t.mantenimiento)}</span></div>
-      <div class="fila-resumen"><span>Gastos fijos</span><span class="rojo">- ${colones(t.gastosFijos)}</span></div>
-      <div class="fila-resumen fila-destacada"><span>Disponible</span><span class="verde">${colones(t.disponible)}</span></div>
+      <div class="fila-resumen"><span>Ingresos por viajes</span><b>${colones(t.ingreso)}</b></div>
+      <div class="fila-resumen"><span>Costo por consumo de gasolina</span><span class="rojo">- ${colones(t.gasolina)}</span></div>
+      <div class="fila-resumen"><span>Costo por mantenimiento del vehículo (Aceite, llantas, etc.)</span><span class="rojo">- ${colones(t.mantenimiento)}</span></div>
+      <div class="fila-resumen"><span>Costo por gastos fijos (Seguro, marchamo, etc.)</span><span class="rojo">- ${colones(t.gastosFijos)}</span></div>
+      <div class="fila-resumen fila-destacada"><span>Ganancia</span><span class="verde">${colones(t.disponible)}</span></div>
       <div class="promedios">
         <div class="promedio-item"><span>Prom. por viaje</span><strong>${colones(promViaje)}</strong></div>
         <div class="promedio-item"><span>Prom. por jornada</span><strong class="verde">${colones(promJornada)}</strong></div>
@@ -892,7 +894,7 @@ async function finalizarExportacion(respaldo) {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 250);
-    mostrarAviso('Respaldo descargado ✅\n' + respaldo.jornadas.length + ' jornadas · ' + respaldo.tarifas.length + ' tarifas');
+    mostrarAviso('Respaldo descargado ✅\n' + respaldo.jornadas.length + ' jornadas · ' + respaldo.tarifas.length + ' costos');
   } catch {
     mostrarAviso('No se pudo exportar el respaldo. Intentá de nuevo.');
   }
@@ -978,16 +980,16 @@ function procesarRespaldo(texto) {
 
   if (!respaldo || typeof respaldo !== 'object' ||
       !Array.isArray(respaldo.tarifas) || !Array.isArray(respaldo.jornadas)) {
-    estadoImp('Formato incorrecto. El respaldo debe tener "tarifas" y "jornadas".');
-    return mostrarAviso('Formato incorrecto.\nEl archivo debe tener "tarifas" y "jornadas".');
+    estadoImp('Formato incorrecto. El respaldo debe tener "costos" y "jornadas".');
+    return mostrarAviso('Formato incorrecto.\nEl archivo debe tener "costos" y "jornadas".');
   }
 
   const tarifasEntrada = respaldo.tarifas.map(t => ({
     fecha: t && t.fecha, cxk: Number(t && t.cxk), cxm: Number(t && t.cxm), cxgf: Number(t && t.cxgf)
   }));
   if (!tarifasEntrada.every(tarifaValida)) {
-    estadoImp('El respaldo contiene tarifas incorrectas.');
-    return mostrarAviso('El respaldo contiene tarifas incorrectas o incompletas.');
+    estadoImp('El respaldo contiene costos incorrectos.');
+    return mostrarAviso('El respaldo contiene costos incorrectos o incompletos.');
   }
 
   const errorIdx = respaldo.jornadas.findIndex(d => !jornadaValida(d));
@@ -996,7 +998,7 @@ function procesarRespaldo(texto) {
     return mostrarAviso('El respaldo contiene datos incorrectos o incompletos.\n\nRevisá la jornada número ' + (errorIdx + 1) + '.');
   }
 
-  estadoImp('Respaldo válido ✅\nTarifas: ' + tarifasEntrada.length + '\nJornadas: ' + respaldo.jornadas.length +
+  estadoImp('Respaldo válido ✅\nCostos: ' + tarifasEntrada.length + '\nJornadas: ' + respaldo.jornadas.length +
     '\n\nComparando con los registros actuales...');
 
   // Tarifas: solo se agregan las que son posteriores a la última tarifa local
@@ -1023,8 +1025,8 @@ function procesarRespaldo(texto) {
   }));
   const sinTarifa = datos.find(j => !tarifaVigente(j.fecha, tarifasCombinadas));
   if (sinTarifa) {
-    estadoImp('Hay jornadas sin tarifa vigente. Jornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.');
-    return mostrarAviso('Hay jornadas sin tarifa vigente.\nJornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.\n\nAgregá la tarifa correspondiente antes de importar.');
+    estadoImp('Hay jornadas sin costo vigente. Jornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.');
+    return mostrarAviso('Hay jornadas sin costo vigente.\nJornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.\n\nAgregá el costo correspondiente antes de importar.');
   }
 
   const claves = new Set(estado.jornadas.map(claveJornada));
@@ -1042,15 +1044,15 @@ function procesarRespaldo(texto) {
 
   if (nuevas.length === 0 && tarifasNuevas.length === 0) {
     ocultarConfirmacion();
-    estadoImp('No hay datos nuevos para importar.\nJornadas repetidas: ' + repetidas + '\nTarifas omitidas: ' + tarifasOmitidas);
+    estadoImp('No hay datos nuevos para importar.\nJornadas repetidas: ' + repetidas + '\nCostos omitidos: ' + tarifasOmitidas);
     return mostrarAviso('No hay datos nuevos para importar.\n' + repetidas + ' jornadas ya existían en la aplicación.');
   }
 
   estado.pendiente = { nuevas, repetidas, tarifasNuevas, tarifasOmitidas };
 
   $('detalleConfirmacion').textContent =
-    'Tarifas nuevas para importar: ' + tarifasNuevas.length +
-    '\nTarifas omitidas (no posteriores o ya existentes): ' + tarifasOmitidas +
+    'Costos nuevos para importar: ' + tarifasNuevas.length +
+    '\nCostos omitidos (no posteriores o ya existentes): ' + tarifasOmitidas +
     '\n\nJornadas nuevas para importar: ' + nuevas.length +
     '\nJornadas repetidas que se omitirán: ' + repetidas;
 
@@ -1084,14 +1086,14 @@ function aceptarImportacion() {
     const tarifas = pendiente.tarifasNuevas.length;
     const repetidas = pendiente.repetidas;
     ocultarConfirmacion();
-    estadoImp('Importación completada correctamente ✅\nTarifas importadas: ' + tarifas +
+    estadoImp('Importación completada correctamente ✅\nCostos importados: ' + tarifas +
       '\nJornadas importadas: ' + total + '\nJornadas omitidas: ' + repetidas);
 
     $('inputArchivo').value = '';
     restaurarBoton();
     cargarDatos(mostrar);
     mostrarAviso('Importación completada correctamente ✅\n\n' +
-      'Tarifas importadas: ' + tarifas +
+      'Costos importados: ' + tarifas +
       '\nJornadas importadas: ' + total +
       '\nJornadas repetidas: ' + repetidas);
   };
