@@ -1,886 +1,1154 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Ganancias Uber</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mi Control Uber</title>
+<style>
+:root{--bg:#0f0f0f;--card:#1c1c1e;--border:#2c2c2e;--text:#f5f5f7;--muted:#8e8e93;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--yellow:#ffd60a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);padding:16px 16px 40px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+h2{font-size:22px;margin-bottom:4px}
+h3{font-size:17px;margin:24px 0 10px;font-weight:600}
+small{color:var(--muted);font-size:13px}
+.encabezado{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.btn-config{background:#2c2c2e;color:var(--muted);border:1px solid var(--border);padding:7px 11px;font-size:12px;font-weight:500;border-radius:9px;margin:0;width:auto;white-space:nowrap}
+.modal-fondo{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);justify-content:center;align-items:center;padding:20px}
+.modal-config{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;width:100%;max-width:760px;max-height:90vh;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-config h3{margin:0 0 18px;font-size:19px}
+.modal-config h4{font-size:15px;margin:18px 0 6px}
+.modal-config p{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+.modal-acciones{display:flex;gap:10px;margin-top:18px}
+.modal-acciones button{margin:0}
+.seccion-config{border-top:1px solid var(--border);margin-top:20px;padding-top:16px}
+.seccion-config h4{font-size:15px;margin-bottom:8px}
+.seccion-config small{display:block;margin-bottom:8px}
+.tabla-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--border);border-radius:12px}
+.tabla-tarifas{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.tabla-tarifas th,.tabla-tarifas td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right;overflow-wrap:anywhere}
+.tabla-tarifas th{color:var(--text);font-weight:700;font-size:12px;text-align:center}
+.tabla-tarifas tfoot td{border-bottom:none}
+.btn-mas,.btn-x{width:auto;margin:0;padding:6px 10px;border-radius:9px;font-size:15px;font-weight:700}
+.btn-mas{background:var(--blue);color:#fff}
+.btn-x{background:var(--red);color:#fff}
+.acciones-fila{text-align:center;white-space:nowrap}
+.ayuda{display:block;margin-top:10px;font-size:12px;line-height:1.4}
+.tabla-tarifas input{margin:0;padding:6px 4px;font-size:13px;border-radius:8px;width:100%;min-width:0}
+.tabla-tarifas input[type=date]{min-width:0;font-size:12px;padding:6px 2px}
+.filtro-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.filtro-box label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+select,input{width:100%;padding:13px 14px;margin:6px 0;font-size:16px;border-radius:12px;border:1px solid var(--border);background:#2c2c2e;color:var(--text);outline:none;appearance:none}
+select:focus,input:focus{border-color:var(--blue)}
+.etiqueta{display:block;font-size:13px;color:var(--muted);margin:10px 0 0}
+.caja{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px}
+.subtitulo-resumen{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.fila-resumen{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
+.fila-destacada{font-size:18px;font-weight:700;padding-top:12px;margin-top:4px;border-top:1px solid var(--border);border-bottom:none}
+.verde{color:var(--green)}
+.rojo{color:var(--red)}
+.promedios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.promedio-item{background:#2c2c2e;border-radius:12px;padding:10px;text-align:center}
+.promedio-item span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.promedio-item strong{font-size:16px}
+.form-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:8px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;padding:15px;border:none;border-radius:14px;font-size:16px;font-weight:600;margin-top:10px;cursor:pointer;transition:opacity .15s}
+button:active{opacity:.85}
+.btn-azul{background:var(--blue);color:#fff}
+.btn-rojo{background:var(--red);color:#fff}
+.btn-gris{background:#3a3a3c;color:#fff}
+.btn-naranja{background:var(--orange);color:#000}
+.btn-chico{width:auto;padding:8px 14px;font-size:13px;margin:0;border-radius:10px}
+.btn-armado{background:var(--yellow)!important;color:#000!important}
+#inputArchivo{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1}
+.estado-importacion{display:none;background:#2c2c2e;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.confirmacion-importacion{display:none;background:#202b35;border:1px solid var(--blue);border-radius:14px;padding:14px;margin-top:12px}
+.confirmacion-importacion h4{font-size:16px;margin-bottom:10px}
+.confirmacion-importacion p{font-size:14px;line-height:1.6;margin:5px 0}
+.confirmacion-importacion .acciones{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.confirmacion-importacion button{margin:0}
+.estado-db{display:block;margin-top:10px;font-size:12px}
+.aviso-hoy{background:rgba(10,132,255,.15);border:1px solid rgba(10,132,255,.3);color:#64d2ff;padding:10px 14px;border-radius:12px;font-size:13px;margin:12px 0}
+.modo-edicion{background:rgba(255,159,10,.12);border:1px solid rgba(255,159,10,.35);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--orange);display:none}
+.vacio{text-align:center;padding:30px 20px;color:var(--muted);font-size:15px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:1100;background:#3a3a3c;color:var(--text);padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.visible{opacity:1;transform:translateY(0)}
+.caja-encabezado{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn-ver-detalle{width:auto;margin:0;padding:6px 12px;font-size:13px;border-radius:10px;background:#2c2c2e;color:var(--blue);border:1px solid var(--border);font-weight:600}
+.detalle-fondo{display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.6)}
+.detalle-panel{position:fixed;left:0;right:0;bottom:0;z-index:950;background:var(--card);border-top:1px solid var(--border);border-radius:20px 20px 0 0;max-height:85vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s ease;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.detalle-panel.abierto{transform:translateY(0)}
+.detalle-agarre{width:40px;height:5px;border-radius:3px;background:var(--border);margin:4px auto 12px}
+.detalle-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.detalle-titulo{font-size:18px;font-weight:700}
+.btn-cerrar-detalle{width:auto;margin:0;padding:4px 12px;font-size:16px;background:#2c2c2e;color:var(--muted);border-radius:10px}
+.detalle-lista{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;margin-top:4px}
+.fila-detalle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+.fila-detalle:active{opacity:.6}
+.fd-fecha{font-weight:600;font-size:15px}
+.fd-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.fd-disp{font-weight:700;color:var(--green);text-align:right;font-size:15px;white-space:nowrap}
+.fd-acciones{display:none;gap:8px;padding:10px 4px 12px;border-bottom:1px solid var(--border)}
+.fd-acciones .btn-chico{flex:1}
+.acciones-encabezado{display:flex;gap:8px;align-items:center;justify-content:center}
+.oculto{display:none}
+.btn-cancelar-edicion{display:inline;width:auto;padding:4px 10px;margin-left:6px}
+.filtro-valor{margin-top:8px}
 
-    <style>
-        :root {
-            --primary: #000000;
-            --accent: #10B981;
-            --accent-dark: #059669;
-            --bg: #F3F4F6;
-            --card: #FFFFFF;
-            --text: #1F2937;
-            --gray: #6B7280;
-            --real-blue: #2563EB;
-            --real-bg: #EFF6FF;
-            --border: #E5E7EB;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-                Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 16px;
-        }
-
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            text-align: center;
-            margin: 8px 0 22px;
-            font-weight: 750;
-            letter-spacing: -0.4px;
-        }
-
-        .card {
-            background: var(--card);
-            padding: 16px;
-            border-radius: 16px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.055);
-            border: 1px solid rgba(229, 231, 235, 0.7);
-            margin-bottom: 18px;
-        }
-
-        .form-group {
-            margin-bottom: 10px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 650;
-            margin-bottom: 5px;
-            color: #374151;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #D1D5DB;
-            border-radius: 9px;
-            font-size: 1rem;
-            box-sizing: border-box;
-            font-family: inherit;
-            background: #FFFFFF;
-            color: var(--text);
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #10B981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
-        }
-
-        input[type="date"] {
-            appearance: none;
-            -webkit-appearance: none;
-            min-height: 44px;
-            background-color: #FFFFFF;
-        }
-
-        button {
-            width: 100%;
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 9px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 8px;
-            -webkit-appearance: none;
-            touch-action: manipulation;
-        }
-
-        button:active {
-            opacity: 0.85;
-        }
-
-        button[type="submit"] {
-            background-color: var(--accent);
-            box-shadow: 0 2px 5px rgba(16, 185, 129, 0.18);
-        }
-
-        button[type="submit"]:active {
-            background-color: var(--accent-dark);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.82rem;
-            margin-top: 10px;
-        }
-
-        th, td {
-            padding: 9px 6px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            background-color: #F9FAFB;
-            color: #4B5563;
-            font-weight: 700;
-            font-size: 0.76rem;
-            white-space: nowrap;
-        }
-
-        /* Alineación de importes */
-        .numeric {
-            text-align: right;
-            white-space: nowrap;
-        }
-
-        /* Ganancia real destacada */
-        .monto-real {
-            color: var(--real-blue);
-            background-color: var(--real-bg);
-            font-weight: 750;
-        }
-
-        th.monto-real {
-            color: #1D4ED8;
-            background-color: #DBEAFE;
-        }
-
-        .section-title {
-            font-size: 1.08rem;
-            font-weight: 750;
-            margin-top: 8px;
-            margin-bottom: 7px;
-            color: #111827;
-        }
-
-        .clickable-row {
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .clickable-row:hover {
-            background-color: #F3F4F6;
-        }
-
-        .clickable-row:active {
-            background-color: #E5E7EB;
-        }
-
-        .detalle-row {
-            display: none;
-            background-color: #F9FAFB;
-        }
-
-        .detalle-container {
-            padding: 9px;
-            font-size: 0.8rem;
-        }
-
-        .tabla-detalle {
-            width: 100%;
-            background: #FFFFFF;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-top: 7px;
-            overflow: hidden;
-        }
-
-        .tabla-detalle th,
-        .tabla-detalle td {
-            padding: 7px 5px;
-            font-size: 0.74rem;
-        }
-
-        .tabla-detalle th {
-            background: #F3F4F6;
-        }
-
-        .tabla-detalle .col-eliminar {
-            text-align: center;
-        }
-
-    .btn-eliminar {
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
-    padding: 0;
-    margin: 0;
-    font-size: 1rem;
-    border-radius: 9px;
-    cursor: pointer;
-    box-shadow: none;
+/* Celular en vertical: la ventana usa casi todo el ancho */
+@media (max-width: 480px){
+  .modal-fondo{padding:0;align-items:stretch}
+  .modal-config{max-width:100%;max-height:none;height:100vh;height:100dvh;border-radius:0;border:none;padding:18px}
 }
 
-.btn-eliminar:active {
-    background-color: #FEE2E2;
-    opacity: 0.8;
+/* Celular en horizontal: poca altura, se reducen los espacios para que todo quepa */
+@media (orientation: landscape) and (max-height: 500px){
+  .modal-fondo{padding:0;align-items:stretch}
+  .modal-config{max-width:100%;max-height:none;height:100vh;height:100dvh;border-radius:0;border:none;padding:12px 18px}
+  .modal-config h3{margin-bottom:8px}
+  .modal-config h4{margin:10px 0 4px}
+  .seccion-config{margin-top:12px;padding-top:10px}
+  .tabla-tarifas th,.tabla-tarifas td{padding:5px 4px}
+  .tabla-tarifas input{padding:5px 6px}
+  .modal-config button{padding:11px;margin-top:8px}
 }
-
-        /* Ventana de confirmación integrada */
-        #confirmarEliminar {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        .confirmar-contenido {
-            background: white;
-            padding: 20px;
-            border-radius: 14px;
-            width: 100%;
-            max-width: 300px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-        }
-
-        .confirmar-contenido h3 {
-            margin-top: 0;
-        }
-
-    .btn-confirmar {
-    background-color: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
-    border-radius: 9px;
-    padding: 10px 16px;
-    font-weight: 600;
-    box-shadow: none;
-}
-
-.btn-confirmar:active {
-    background-color: #FEE2E2;
-}
-
-        .btn-cancelar {
-            background: #6B7280;
-        }
-
-        /* Ajustes para pantallas pequeñas */
-        @media (max-width: 380px) {
-            body {
-                padding: 10px;
-            }
-
-            .card {
-                padding: 12px;
-            }
-
-            table {
-                font-size: 0.76rem;
-            }
-
-            th, td {
-                padding: 8px 4px;
-            }
-        }
-    </style>
-
-    <!-- Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</style>
 </head>
-
 <body>
 
-<!-- Pantalla de inicio de sesión -->
-<div id="loginScreen" class="container" style="display: none;">
-
-    <h1>🔐 Uber Control</h1>
-
-    <div class="card">
-        <div class="section-title">Iniciar sesión</div>
-
-        <form id="loginForm">
-
-            <div class="form-group">
-                <label for="loginEmail">Correo</label>
-                <input type="email" id="loginEmail" required>
-            </div>
-
-            <div class="form-group">
-                <label for="loginPassword">Contraseña</label>
-                <input type="password" id="loginPassword" required>
-            </div>
-
-            <div id="loginError" style="color: #DC2626; font-size: 0.85rem; margin-top: 6px;"></div>
-
-            <button type="submit">Entrar</button>
-
-        </form>
-    </div>
+<div class="encabezado">
+  <h2>🚕 Ganancias Uber</h2>
+  <div class="acciones-encabezado">
+    <button type="button" class="btn-config" onclick="abrirRegistro()">➕ Registrar jornada</button>
+    <button type="button" class="btn-config" onclick="abrirConfiguracion()">⚙️ Configuración</button>
+  </div>
 </div>
 
-<!-- Aplicación (se muestra solo con sesión iniciada) -->
-<div id="appContainer" class="container" style="display: none;">
 
-    <h1>🚗 Uber Control</h1>
+<!-- MODAL CONFIGURACIÓN -->
+<div id="modalConfiguracion" class="modal-fondo">
+  <div class="modal-config">
+    <h3>⚙️ Configuración</h3>
 
-    <!-- Formulario de Registro -->
-    <div class="card">
-        <div class="section-title">Registrar Jornada</div>
+    <h4>📈 Costos x Kilómetro</h4>
+    <div class="tabla-wrap">
+      <table class="tabla-tarifas">
+        <thead>
+          <tr><th>Fecha</th><th>Gasolina</th><th>Mantenimiento</th><th>Gasto Fijo</th><th></th></tr>
+        </thead>
+        <tbody id="tablaTarifas"></tbody>
+        <tfoot>
+          <tr>
+            <td><input id="nuevaFecha" type="date"></td>
+            <td><input id="nuevoCxk" type="text" inputmode="decimal" placeholder="₡"></td>
+            <td><input id="nuevoCxm" type="text" inputmode="decimal" placeholder="₡"></td>
+            <td><input id="nuevoCxgf" type="text" inputmode="decimal" placeholder="₡"></td>
+            <td class="acciones-fila"><button type="button" class="btn-mas" onclick="agregarTarifa()">+</button> <button type="button" class="btn-x" onclick="limpiarNuevaTarifa()">X</button></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    
 
-        <form id="jornadaForm">
-
-            <div class="form-group">
-                <label for="fecha">Fecha</label>
-                <input type="date" id="fecha" required>
-            </div>
-
-            <div class="form-group">
-                <label for="kilometros">Kilómetros Recorridos</label>
-                <input type="number" id="kilometros" step="0.1"
-                    placeholder="Ej. 150" required>
-            </div>
-
-            <div class="form-group">
-                <label for="ganancia">Ganancia Bruta (₡)</label>
-                <input type="number" id="ganancia" step="1"
-                    placeholder="Ej. 45000" required>
-            </div>
-
-            <button type="submit">Guardar Jornada</button>
-
-        </form>
+    <div class="modal-acciones">
+      <button type="button" class="btn-gris" onclick="cerrarConfiguracion()">Cerrar</button>
     </div>
 
-    <!-- Resúmenes -->
-    <div class="card">
+    <div class="seccion-config">
+      <h4>📦 Respaldo de datos</h4>
+      <small>Guardá tus jornadas y tarifas, o recuperalas desde un respaldo.</small>
 
-        <div class="section-title">Resumen Mensual</div>
+      <button type="button" class="btn-gris" onclick="exportarArchivo()">📤 EXPORTAR RESPALDO (.json)</button>
+      <button type="button" class="btn-gris" onclick="mostrarImportar()">📥 IMPORTAR RESPALDO</button>
+      <input type="file" id="inputArchivo" accept=".json,application/json,text/plain">
 
-        <div id="resumenMesContainer">
-            <table id="tablaMes">
-                <thead>
-                    <tr>
-                        <th>Mes</th>
-                        <th class="numeric monto-real">Real</th>
-                        <th class="numeric">Gas.</th>
-                        <th class="numeric">Mant.</th>
-                        <th class="numeric">Fijos</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+      <div id="zonaImportar" style="display:none;margin-top:12px;">
+        <div id="estadoImportacion" class="estado-importacion"></div>
+
+        <div id="panelConfirmacionImportacion" class="confirmacion-importacion">
+          <h4>📥 Confirmar importación</h4>
+          <p id="detalleConfirmacion"></p>
+          <div class="acciones">
+            <button type="button" class="btn-azul" id="btnConfirmarImportacion" onclick="aceptarImportacion()">✅ CONFIRMAR IMPORTACIÓN</button>
+            <button type="button" class="btn-gris" onclick="cancelarImportacion()">Cancelar</button>
+          </div>
         </div>
 
-        <div class="section-title" style="margin-top: 24px;">
-            Resumen Semanal
-        </div>
-
-        <div style="font-size: 0.75rem; color: var(--gray); margin-bottom: 4px;">
-            * Toca cualquier semana para ver el detalle de días
-        </div>
-
-        <div id="resumenSemanaContainer">
-            <table id="tablaSemana">
-                <thead>
-                    <tr>
-                        <th>Sem.</th>
-                        <th class="numeric monto-real">Real</th>
-                        <th class="numeric">Gas.</th>
-                        <th class="numeric">Mant.</th>
-                        <th class="numeric">Fijos</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-
+        <button type="button" class="btn-gris" onclick="ocultarImportar()">Cerrar</button>
+      </div>
     </div>
+
+    <div class="seccion-config">
+      <h4>🗑️ Eliminar historial</h4>
+      <small>Esta acción eliminará todas las jornadas y todas las tarifas guardadas, y no se puede deshacer.</small>
+      <button type="button" class="btn-rojo" onclick="borrarTodo(this)">🗑️ BORRAR TODO EL HISTORIAL</button>
+      <small style="text-align:center;margin-top:8px;">Tocá una vez y luego otra vez para confirmar.</small>
+    </div>
+  </div>
 </div>
 
-<!-- Ventana de confirmación -->
-<div id="confirmarEliminar">
-    <div class="confirmar-contenido">
-
-        <h3>Eliminar jornada</h3>
-
-        <p>¿Estás seguro de que deseas eliminar esta jornada?</p>
-
-        <button type="button" id="btnConfirmarEliminar"
-            class="btn-confirmar">
-            Sí, eliminar
-        </button>
-
-        <button type="button" id="btnCancelarEliminar"
-            class="btn-cancelar">
-            Cancelar
-        </button>
-
-    </div>
+<!-- FILTRO -->
+<div class="filtro-box">
+  <label>📅 Filtrar por</label>
+  <select id="filtroTipo" onchange="onCambioTipo()">
+    <option value="todos">Todos los registros</option>
+    <option value="mes">Por mes</option>
+    <option value="semana">Por semana</option>
+  </select>
+  <select id="filtroValor" class="oculto filtro-valor" onchange="onCambioValor()"></select>
 </div>
+
+<!-- RESUMEN -->
+<div id="resumen"></div>
+<small class="estado-db" id="estado-db">Cargando base de datos...</small>
+
+<!-- REGISTRAR JORNADA (ventana) -->
+<div id="modalRegistro" class="modal-fondo">
+<div class="modal-config">
+<h3 id="titulo-form">Nueva jornada</h3>
+
+<div id="modoEdicion" class="modo-edicion">
+  ✏️ Editando jornada ·
+  <button type="button" class="btn-chico btn-gris btn-cancelar-edicion" onclick="limpiarFormulario()">Cancelar edición</button>
+</div>
+
+<div class="form-box">
+  <label for="fecha" class="etiqueta">Fecha</label>
+  <input id="fecha" type="date">
+
+  <div class="form-row">
+    <div>
+      <label for="viajes" class="etiqueta">Viajes</label>
+      <input id="viajes" type="number" inputmode="numeric" placeholder="Ej: 10" min="0">
+    </div>
+    <div>
+      <label for="ingreso" class="etiqueta">Ingreso total (₡)</label>
+      <input id="ingreso" type="text" inputmode="decimal" placeholder="Ej: 50000">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label for="kilometros" class="etiqueta">Kilómetros recorridos</label>
+      <input id="kilometros" type="text" inputmode="decimal" placeholder="Ej: 20">
+    </div>
+    <div>
+      <label for="gasolina" class="etiqueta">Gasolina (₡)</label>
+      <input id="gasolina" type="text" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label for="mantenimientoJornada" class="etiqueta">Mantenimiento (₡)</label>
+      <input id="mantenimientoJornada" type="text" readonly>
+    </div>
+    <div>
+      <label for="gastosFijosJornada" class="etiqueta">Gastos fijos (₡)</label>
+      <input id="gastosFijosJornada" type="text" readonly>
+    </div>
+  </div>
+
+  <button id="btnGuardar" class="btn-azul" onclick="guardar()">➕ GUARDAR JORNADA</button>
+  <div id="avisoHoy" class="aviso-hoy oculto">✅ Ya registraste una jornada hoy</div>
+</div>
+
+  <div class="modal-acciones">
+    <button type="button" class="btn-gris" onclick="cerrarRegistro()">Cerrar</button>
+  </div>
+</div>
+</div>
+
+<!-- DETALLE (pantalla deslizable) -->
+<div id="detalleFondo" class="detalle-fondo" onclick="cerrarDetalle()"></div>
+<div id="detallePanel" class="detalle-panel" role="dialog" aria-modal="true" aria-labelledby="detalleTitulo">
+  <div class="detalle-agarre"></div>
+  <div class="detalle-header">
+    <div>
+      <div id="detalleTitulo" class="detalle-titulo">Detalle de jornadas</div>
+      <small id="detallePeriodo"></small>
+    </div>
+    <button type="button" class="btn-cerrar-detalle" onclick="cerrarDetalle()">✕</button>
+  </div>
+  <div id="detalleLista" class="detalle-lista"></div>
+</div>
+
+<div id="aviso" class="toast"></div>
 
 <script>
-    const CONFIG = {
-        costoKmGasolina: 70,
-        costoKmMantenimiento: 15,
-        porcentajeGastosFijos: 0.10
-    };
+// ===================== CONSTANTES Y ESTADO =====================
+const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESES_LARGOS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-    // CONEXIÓN SUPABASE
-    const SUPABASE_URL = 'https://xmgkqendalbsdkslshva.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_yhzVI1aVn2-zKdNJ4Z8D_w_jNx5V2CN';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+// jornadas y tarifas: copias en memoria de la base de datos. Todo se lee desde aquí.
+const estado = { db: null, jornadas: [], tarifas: [], filtroTipo: 'todos', filtroValor: '', editando: null, pendiente: null, visibles: [], detalleAbierto: false };
 
-    // MOSTRAR LOGIN O APP
-    function mostrarApp(logueado) {
-        document.getElementById('appContainer').style.display = logueado ? 'block' : 'none';
-        document.getElementById('loginScreen').style.display = logueado ? 'none' : 'block';
-    }
+// ===================== AVISOS =====================
+let temporizadorAviso = null;
+function mostrarAviso(mensaje) {
+  const el = $('aviso');
+  el.textContent = mensaje;
+  el.classList.add('visible');
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => el.classList.remove('visible'), 3500);
+}
 
-    // INICIO DE SESIÓN
-    document.getElementById('loginForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
+// ===================== UTILIDADES =====================
+function formatearISO(f) {
+  return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
+}
 
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
+function fechaHoy() { return formatearISO(new Date()); }
 
-        const { error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
+function sumarDias(fechaStr, dias) {
+  const d = new Date(fechaStr + 'T12:00:00');
+  d.setDate(d.getDate() + dias);
+  return formatearISO(d);
+}
 
-        if (error) {
-            document.getElementById('loginError').textContent = 'Correo o contraseña incorrectos.';
-            return;
-        }
+function getLunes(fechaStr) {
+  const dia = new Date(fechaStr + 'T12:00:00').getDay();
+  return sumarDias(fechaStr, dia === 0 ? -6 : 1 - dia);
+}
 
-        document.getElementById('loginError').textContent = '';
-        mostrarApp(true);
-        await cargarRegistros();
+function nombreMes(yyyyMm) {
+  const [y, m] = yyyyMm.split('-');
+  return MESES_LARGOS[parseInt(m, 10) - 1] + ' ' + y;
+}
+
+function nombreSemana(lunes) {
+  const fin = sumarDias(lunes, 6);
+  const [, mi, di] = lunes.split('-');
+  const [, mf, df] = fin.split('-');
+  const mIni = MESES_CORTOS[parseInt(mi, 10) - 1];
+  const mFin = MESES_CORTOS[parseInt(mf, 10) - 1];
+  return mIni === mFin
+    ? `Semana ${parseInt(di, 10)}-${parseInt(df, 10)} ${mIni}`
+    : `Semana ${parseInt(di, 10)} ${mIni} - ${parseInt(df, 10)} ${mFin}`;
+}
+
+function formatearFechaCorta(f) {
+  if (!f) return '';
+  const [y, m, d] = f.split('-');
+  return d + ' ' + MESES_CORTOS[parseInt(m, 10) - 1] + ' ' + y;
+}
+
+function formatearFechaDMY(f) {
+  const [y, m, d] = f.split('-');
+  return d + '-' + m + '-' + y;
+}
+
+function colones(n) {
+  return '₡' + Math.round(Number(n)).toLocaleString('es-CR', { maximumFractionDigits: 0 });
+}
+
+function colonesDecimal(n) {
+  return '₡' + Number(n).toLocaleString('es-CR', { maximumFractionDigits: 2 });
+}
+
+// Acepta coma o punto como separador decimal
+function leerDecimal(texto) {
+  const t = String(texto ?? '').trim().replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}
+
+function esNumero(v) {
+  return v !== null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0;
+}
+
+function fechaValida(f) {
+  if (typeof f !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+  const [y, m, d] = f.split('-').map(Number);
+  const obj = new Date(y, m - 1, d);
+  return obj.getFullYear() === y && obj.getMonth() === m - 1 && obj.getDate() === d;
+}
+
+function jornadaValida(d) {
+  return !!d && fechaValida(d.fecha) &&
+    ['viajes', 'ingreso', 'kilometros'].every(c => esNumero(d[c]));
+}
+
+function tarifaValida(t) {
+  return !!t && fechaValida(t.fecha) && ['cxk', 'cxm', 'cxgf'].every(c => esNumero(t[c]));
+}
+
+// ===================== TARIFAS =====================
+// Devuelve la tarifa con fecha igual o anterior a la indicada (la más reciente de ellas)
+function tarifaVigente(fecha, lista = estado.tarifas) {
+  let vigente = null;
+  for (const t of lista) {
+    if (t.fecha <= fecha) vigente = t;
+    else break;
+  }
+  return vigente;
+}
+
+function redondear2(n) {
+  return Number(n.toFixed(2));
+}
+
+function calcularMontos(kilometros, t) {
+  return {
+    gasolina: redondear2(kilometros * t.cxk),
+    mantenimiento: redondear2(kilometros * t.cxm),
+    gastosFijos: redondear2(kilometros * t.cxgf)
+  };
+}
+
+function renderTarifas() {
+  $('tablaTarifas').innerHTML = estado.tarifas.length === 0
+    ? ''
+    : estado.tarifas.map(t => `
+      <tr>
+        <td>${formatearFechaCorta(t.fecha)}</td>
+        <td>${colonesDecimal(t.cxk)}</td>
+        <td>${colonesDecimal(t.cxm)}</td>
+        <td>${colonesDecimal(t.cxgf)}</td>
+        <td></td>
+      </tr>`).join('');
+}
+
+function limpiarNuevaTarifa() {
+  $('nuevaFecha').value = fechaHoy();
+  $('nuevoCxk').value = '';
+  $('nuevoCxm').value = '';
+  $('nuevoCxgf').value = '';
+}
+
+function agregarTarifa() {
+  if (!estado.db) return mostrarAviso('La base de datos todavía está cargando.');
+
+  const fecha = $('nuevaFecha').value;
+  const cxk = leerDecimal($('nuevoCxk').value);
+  const cxm = leerDecimal($('nuevoCxm').value);
+  const cxgf = leerDecimal($('nuevoCxgf').value);
+
+  if (!fechaValida(fecha)) return mostrarAviso('Seleccioná una fecha válida.');
+  const ultima = estado.tarifas[estado.tarifas.length - 1];
+  if (ultima && fecha <= ultima.fecha) {
+    return mostrarAviso('La fecha debe ser posterior a la última tarifa (' + formatearFechaDMY(ultima.fecha) + ').');
+  }
+  if (![cxk, cxm, cxgf].every(esNumero)) return mostrarAviso('Ingresá los tres costos como números válidos.');
+
+  const tx = estado.db.transaction('tarifas', 'readwrite');
+  tx.objectStore('tarifas').add({ fecha, cxk, cxm, cxgf });
+  tx.oncomplete = () => {
+    limpiarNuevaTarifa();
+    cargarDatos(() => {
+      mostrar();
+      mostrarAviso('Tarifa agregada ✅');
     });
+  };
+  tx.onerror = tx.onabort = () => mostrarAviso('No se pudo guardar la tarifa.');
+}
 
-    function getFechaLocalHoy() {
-        const hoy = new Date();
-        const anio = hoy.getFullYear();
-        const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-        const dia = String(hoy.getDate()).padStart(2, '0');
+// ===================== CONFIGURACIÓN =====================
+function abrirConfiguracion() {
+  limpiarNuevaTarifa();
+  renderTarifas();
+  $('modalConfiguracion').style.display = 'flex';
+}
 
-        return `${anio}-${mes}-${dia}`;
-    }
+function cerrarConfiguracion() {
+  $('modalConfiguracion').style.display = 'none';
+}
 
-    document.getElementById('fecha').value = getFechaLocalHoy();
+// ===================== CÁLCULOS =====================
+// Completa una jornada guardada con los montos calculados según su tarifa vigente
+function completar(j) {
+  const t = tarifaVigente(j.fecha);
+  const m = t ? calcularMontos(Number(j.kilometros), t) : { gasolina: 0, mantenimiento: 0, gastosFijos: 0 };
+  return {
+    ...j,
+    costoKm: t ? t.cxk : 0,
+    mantenimiento: m.mantenimiento,
+    gastosFijos: m.gastosFijos
+  };
+}
 
-    let registros = [];
+function calcularGasolina(j) {
+  return Number(j.kilometros) * Number(j.costoKm);
+}
 
-    // CARGAR REGISTROS DESDE SUPABASE
-    async function cargarRegistros() {
-        const { data, error } = await supabaseClient
-            .from('Ganancias')
-            .select('id, fecha, kilometros, ganancia_bruta')
-            .order('fecha', { ascending: true });
+function calcularDisponible(j) {
+  return Number(j.ingreso) - calcularGasolina(j) - Number(j.mantenimiento) - Number(j.gastosFijos);
+}
 
-        if (error) {
-            console.error(error);
-            alert('No se pudieron cargar las jornadas.');
-            return;
-        }
+// Recalcula los campos del formulario según kilómetros y la tarifa de la fecha elegida
+function actualizarMontosAutomaticos() {
+  const kilometros = leerDecimal($('kilometros').value) || 0;
+  const t = tarifaVigente($('fecha').value);
+  const m = t && kilometros > 0 ? calcularMontos(kilometros, t) : null;
+  $('gasolina').value = m ? m.gasolina : '';
+  $('mantenimientoJornada').value = m ? m.mantenimiento : '';
+  $('gastosFijosJornada').value = m ? m.gastosFijos : '';
+}
 
-        registros = data.map(r => ({
-            id: r.id,
-            fecha: r.fecha,
-            kilometros: Number(r.kilometros),
-            gananciaBruta: Number(r.ganancia_bruta)
-        }));
+// ===================== BASE DE DATOS =====================
+// Las bases se leen solo al abrir la app y después de cada escritura.
+// El resto de la app trabaja sobre estado.jornadas y estado.tarifas.
+function cargarDatos(alTerminar) {
+  const tx = estado.db.transaction(['jornadas', 'tarifas'], 'readonly');
+  const rj = tx.objectStore('jornadas').getAll();
+  const rt = tx.objectStore('tarifas').getAll();
+  tx.oncomplete = () => {
+    estado.tarifas = (rt.result || []).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    estado.jornadas = (rj.result || []).map(completar).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+    renderTarifas();
+    if (alTerminar) alTerminar();
+  };
+  tx.onerror = tx.onabort = () => mostrarAviso('Error al leer los datos');
+}
 
-        actualizarResumenes();
-    }
+const req = indexedDB.open('MiUberDB', 3);
 
-    // GUARDAR JORNADA
-    document.getElementById('jornadaForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
+req.onupgradeneeded = e => {
+  const db = e.target.result;
+  if (!db.objectStoreNames.contains('jornadas')) {
+    db.createObjectStore('jornadas', { keyPath: 'id', autoIncrement: true });
+  }
+  if (!db.objectStoreNames.contains('tarifas')) {
+    db.createObjectStore('tarifas', { keyPath: 'fecha' });
+  }
+};
 
-        const form = this;
+req.onsuccess = () => {
+  estado.db = req.result;
+  ponerFechaHoy();
+  cargarDatos(() => {
+    $('estado-db').textContent = estado.tarifas.length
+      ? 'Base de datos lista ✅'
+      : 'Base de datos lista ✅ · Falta agregar una tarifa en Configuración';
+    mostrar();
+  });
+};
 
-        const fecha = document.getElementById('fecha').value;
-        const kilometros = parseFloat(document.getElementById('kilometros').value);
-        const gananciaBruta = parseFloat(document.getElementById('ganancia').value);
+req.onerror = () => {
+  $('estado-db').textContent = '⚠️ Error al abrir la base de datos';
+};
 
-        const existente = registros.find(reg => reg.fecha === fecha);
+// ===================== FORMULARIO =====================
+function ponerFechaHoy() {
+  if (!estado.editando) $('fecha').value = fechaHoy();
+}
 
-        try {
-            if (existente) {
-                const nuevosKm = existente.kilometros + kilometros;
-                const nuevaGanancia = existente.gananciaBruta + gananciaBruta;
+function abrirRegistro() {
+  $('modalRegistro').style.display = 'flex';
+}
 
-                const { error } = await supabaseClient
-                    .from('Ganancias')
-                    .update({
-                        kilometros: nuevosKm,
-                        ganancia_bruta: nuevaGanancia
-                    })
-                    .eq('id', existente.id);
+// Cerrar la ventana cancela una edición pendiente
+function cerrarRegistro() {
+  $('modalRegistro').style.display = 'none';
+  if (estado.editando) limpiarFormulario();
+}
 
-                if (error) throw error;
+function limpiarFormulario() {
+  estado.editando = null;
+  $('titulo-form').textContent = 'Nueva jornada';
+  $('btnGuardar').textContent = '➕ GUARDAR JORNADA';
+  $('btnGuardar').className = 'btn-azul';
+  $('modoEdicion').style.display = 'none';
+  ['viajes', 'ingreso', 'kilometros', 'gasolina', 'mantenimientoJornada', 'gastosFijosJornada'].forEach(id => { $(id).value = ''; });
+  ponerFechaHoy();
+  $('modalRegistro').style.display = 'none';
+}
 
-                existente.kilometros = nuevosKm;
-                existente.gananciaBruta = nuevaGanancia;
-            } else {
-                const { data, error } = await supabaseClient
-                    .from('Ganancias')
-                    .insert({
-                        fecha,
-                        kilometros,
-                        ganancia_bruta: gananciaBruta
-                    })
-                    .select()
-                    .single();
+// ===================== FILTROS =====================
+function onCambioTipo() {
+  estado.filtroTipo = $('filtroTipo').value;
+  estado.filtroValor = '';
+  $('filtroValor').innerHTML = '';
+  mostrar();
+}
 
-                if (error) throw error;
+function onCambioValor() {
+  estado.filtroValor = $('filtroValor').value;
+  mostrar();
+}
 
-                registros.push({
-                    id: data.id,
-                    fecha: data.fecha,
-                    kilometros: Number(data.kilometros),
-                    gananciaBruta: Number(data.ganancia_bruta)
-                });
-            }
-        } catch (err) {
-            console.error(err);
-            alert('No se pudo guardar la jornada. Intenta de nuevo.');
-            return;
-        }
+function llenarSelector(jornadas) {
+  const select = $('filtroValor');
+  if (estado.filtroTipo === 'todos') {
+    select.style.display = 'none';
+    return;
+  }
+  select.style.display = 'block';
 
-        form.reset();
-        document.getElementById('fecha').value = getFechaLocalHoy();
+  const claves = new Set(jornadas
+    .filter(j => j.fecha)
+    .map(j => estado.filtroTipo === 'mes' ? j.fecha.substring(0, 7) : getLunes(j.fecha)));
+  const lista = [...claves].sort().reverse();
 
-        actualizarResumenes();
+  if (lista.length === 0) {
+    select.innerHTML = '<option value="">Sin datos</option>';
+    return;
+  }
+
+  select.innerHTML = lista.map(c =>
+    `<option value="${c}">${estado.filtroTipo === 'mes' ? nombreMes(c) : nombreSemana(c)}</option>`).join('');
+
+  if (!estado.filtroValor || !claves.has(estado.filtroValor)) estado.filtroValor = lista[0];
+  select.value = estado.filtroValor;
+}
+
+function filtrar(todas) {
+  const v = estado.filtroValor;
+  if (!v) return todas;
+  if (estado.filtroTipo === 'mes') return todas.filter(j => j.fecha.startsWith(v));
+  if (estado.filtroTipo === 'semana') {
+    const fin = sumarDias(v, 6);
+    return todas.filter(j => j.fecha >= v && j.fecha <= fin);
+  }
+  return todas;
+}
+
+function totales(jornadas) {
+  return jornadas.reduce((acc, j) => {
+    acc.ingreso += Number(j.ingreso);
+    acc.gasolina += calcularGasolina(j);
+    acc.mantenimiento += Number(j.mantenimiento);
+    acc.gastosFijos += Number(j.gastosFijos);
+    acc.disponible += calcularDisponible(j);
+    acc.viajes += Number(j.viajes);
+    return acc;
+  }, { ingreso: 0, gasolina: 0, mantenimiento: 0, gastosFijos: 0, disponible: 0, viajes: 0 });
+}
+
+// ===================== GUARDAR / ACTUALIZAR =====================
+function guardar() {
+  if (!estado.db) return mostrarAviso('La base de datos todavía está cargando.');
+
+  const fecha = $('fecha').value;
+  const ingreso = leerDecimal($('ingreso').value) || 0;
+  const kilometros = leerDecimal($('kilometros').value) || 0;
+  const viajes = Number($('viajes').value || 0);
+
+  if (!fecha) return mostrarAviso('Seleccioná una fecha');
+  if (!tarifaVigente(fecha)) {
+    return mostrarAviso('No hay tarifa vigente para esa fecha. Agregá una tarifa en Configuración con fecha igual o anterior.');
+  }
+  if (ingreso <= 0) return mostrarAviso('El ingreso debe ser mayor a 0');
+  if (viajes < 0 || kilometros < 0) return mostrarAviso('Los valores no pueden ser negativos');
+
+  const e = estado.editando;
+  const jornada = { fecha, viajes, ingreso, kilometros };
+
+  // Revisión de duplicados sobre la copia en memoria, sin leer la base
+  const repetida = !e && estado.jornadas.some(j => j.fecha === fecha);
+  if (repetida && !confirm('Ya existe una jornada el ' + formatearFechaCorta(fecha) + '.\n¿Querés guardar otra de todos modos?')) return;
+
+  guardarEnDB(jornada);
+}
+
+function guardarEnDB(jornada) {
+  const editando = estado.editando;
+  const tx = estado.db.transaction('jornadas', 'readwrite');
+  const s = tx.objectStore('jornadas');
+
+  if (editando) {
+    jornada.id = editando.id;
+    s.put(jornada);
+  } else {
+    s.add(jornada);
+  }
+
+  tx.oncomplete = () => {
+    mostrarAviso((editando ? 'Jornada actualizada ✅' : 'Guardado ✅') + '\nDisponible: ' + colones(calcularDisponible(completar(jornada))));
+    limpiarFormulario();
+    cargarDatos(mostrar);
+  };
+  tx.onerror = tx.onabort = () => mostrarAviso('Error al guardar');
+}
+
+// ===================== EDITAR =====================
+function editar(id) {
+  const j = estado.jornadas.find(x => x.id === id);
+  if (!j) return;
+
+  estado.editando = j;
+  $('fecha').value = j.fecha;
+  $('viajes').value = j.viajes;
+  $('ingreso').value = j.ingreso;
+  $('kilometros').value = j.kilometros;
+
+  // Mantenimiento, gastos fijos y gasolina se recalculan desde los kilómetros y la tarifa de la fecha
+  actualizarMontosAutomaticos();
+
+  $('titulo-form').textContent = 'Editar jornada';
+  $('btnGuardar').textContent = '💾 ACTUALIZAR JORNADA';
+  $('btnGuardar').className = 'btn-naranja';
+  $('modoEdicion').style.display = 'block';
+  abrirRegistro();
+}
+
+// ===================== MOSTRAR =====================
+function resumenHTML(t, periodo, promViaje, promJornada) {
+  return `
+    <div class="caja">
+      <div class="caja-encabezado">
+        <b>📊 RESUMEN</b>
+        <button type="button" class="btn-ver-detalle" onclick="abrirDetalle()">Ver Detalle</button>
+      </div>
+      <div class="subtitulo-resumen">${periodo}</div>
+      <div class="fila-resumen"><span>Ingreso</span><b>${colones(t.ingreso)}</b></div>
+      <div class="fila-resumen"><span>Gasolina</span><span class="rojo">- ${colones(t.gasolina)}</span></div>
+      <div class="fila-resumen"><span>Mantenimiento</span><span class="rojo">- ${colones(t.mantenimiento)}</span></div>
+      <div class="fila-resumen"><span>Gastos fijos</span><span class="rojo">- ${colones(t.gastosFijos)}</span></div>
+      <div class="fila-resumen fila-destacada"><span>Disponible</span><span class="verde">${colones(t.disponible)}</span></div>
+      <div class="promedios">
+        <div class="promedio-item"><span>Prom. por viaje</span><strong>${colones(promViaje)}</strong></div>
+        <div class="promedio-item"><span>Prom. por jornada</span><strong class="verde">${colones(promJornada)}</strong></div>
+      </div>
+    </div>`;
+}
+
+// Pinta la pantalla usando la copia en memoria (no lee la base)
+function mostrar() {
+  if (!estado.db) return;
+
+  llenarSelector(estado.jornadas);
+
+  const jornadas = filtrar(estado.jornadas);
+  estado.visibles = jornadas;
+  if (estado.detalleAbierto) renderDetalle();
+
+  $('avisoHoy').style.display = estado.jornadas.some(j => j.fecha === fechaHoy()) ? 'block' : 'none';
+  const t = totales(jornadas);
+  const promViaje = t.viajes > 0 ? Math.round(t.ingreso / t.viajes) : 0;
+  const promJornada = jornadas.length > 0 ? Math.round(t.disponible / jornadas.length) : 0;
+
+  let periodo = jornadas.length + ' jornadas · ' + t.viajes + ' viajes';
+  if (estado.filtroValor && estado.filtroTipo === 'mes') periodo = nombreMes(estado.filtroValor) + ' · ' + periodo;
+  if (estado.filtroValor && estado.filtroTipo === 'semana') periodo = nombreSemana(estado.filtroValor) + ' · ' + periodo;
+
+  $('resumen').innerHTML = resumenHTML(t, periodo, promViaje, promJornada);
+}
+
+// ===================== DETALLE (PANTALLA DESLIZABLE) =====================
+function renderDetalle() {
+  const jornadas = estado.visibles;
+  const t = totales(jornadas);
+
+  let periodo = 'Todos los registros';
+  if (estado.filtroValor && estado.filtroTipo === 'mes') periodo = nombreMes(estado.filtroValor);
+  if (estado.filtroValor && estado.filtroTipo === 'semana') periodo = nombreSemana(estado.filtroValor);
+  $('detallePeriodo').textContent = periodo + ' · ' + jornadas.length + ' jornadas · Disponible ' + colones(t.disponible);
+
+  $('detalleLista').innerHTML = jornadas.length === 0
+    ? '<div class="vacio">No hay jornadas en este período.</div>'
+    : jornadas.map(j => `
+      <div>
+        <div class="fila-detalle" onclick="alternarAcciones(${j.id})">
+          <div>
+            <div class="fd-fecha">${formatearFechaCorta(j.fecha)}</div>
+            <div class="fd-sub">${j.viajes} viajes · Ingreso ${colones(j.ingreso)}</div>
+          </div>
+          <div class="fd-disp">${colones(calcularDisponible(j))}</div>
+        </div>
+        <div class="fd-acciones" id="acc-${j.id}">
+          <button type="button" class="btn-chico btn-gris" onclick="editarDesdeDetalle(${j.id})">✏️ Editar</button>
+          <button type="button" class="btn-chico btn-rojo" onclick="borrarDesdeDetalle(${j.id}, this)">🗑️ Borrar</button>
+        </div>
+      </div>`).join('');
+}
+
+function abrirDetalle() {
+  renderDetalle();
+  $('detalleLista').scrollTop = 0;
+  estado.detalleAbierto = true;
+  $('detalleFondo').style.display = 'block';
+  requestAnimationFrame(() => $('detallePanel').classList.add('abierto'));
+}
+
+// Muestra u oculta los botones Editar y Borrar de una fila (solo una abierta a la vez)
+function alternarAcciones(id) {
+  const el = $('acc-' + id);
+  const estabaAbierto = el.style.display === 'flex';
+  document.querySelectorAll('.fd-acciones').forEach(x => { x.style.display = 'none'; });
+  el.style.display = estabaAbierto ? 'none' : 'flex';
+}
+
+function borrarDesdeDetalle(id, boton) {
+  confirmarBorrado(boton, '¿Seguro?', '🗑️ Borrar', 2200,
+    tx => tx.objectStore('jornadas').delete(id),
+    () => {
+      if (estado.editando && estado.editando.id === id) limpiarFormulario();
+      cargarDatos(mostrar);
     });
+}
 
-    // FUNCIONES DE FECHAS
-    function formatearFechaDDMMYYYY(fechaStr) {
-        if (!fechaStr) return '';
+function cerrarDetalle() {
+  estado.detalleAbierto = false;
+  $('detallePanel').classList.remove('abierto');
+  setTimeout(() => {
+    if (!$('detallePanel').classList.contains('abierto')) $('detalleFondo').style.display = 'none';
+  }, 300);
+}
 
-        const partes = fechaStr.split('-');
+function editarDesdeDetalle(id) {
+  cerrarDetalle();
+  editar(id);
+}
 
-        if (partes.length === 3) {
-            return `${partes[2]}-${partes[1]}-${partes[0]}`;
-        }
+// ===================== BORRAR =====================
+// Deja el botón en su estado normal
+function resetearBoton(boton, textoNormal) {
+  clearTimeout(boton._timeout);
+  boton.dataset.armado = '0';
+  boton.textContent = textoNormal;
+  boton.classList.remove('btn-armado');
+}
 
-        return fechaStr;
-    }
+function armarBoton(boton, textoArmado, textoNormal, ms) {
+  boton.dataset.armado = '1';
+  boton.textContent = textoArmado;
+  boton.classList.add('btn-armado');
+  clearTimeout(boton._timeout);
+  boton._timeout = setTimeout(() => resetearBoton(boton, textoNormal), ms);
+}
 
-    function getLunesDomingo(fechaStr) {
-        const d = new Date(fechaStr + 'T00:00:00');
-        const day = d.getDay();
-        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+// Lógica común de borrado: el primer toque arma el botón, el segundo borra.
+// accion recibe la transacción (jornadas y tarifas) y hace el borrado; alBorrar se ejecuta al terminar.
+function confirmarBorrado(boton, textoArmado, textoNormal, ms, accion, alBorrar) {
+  if (!estado.db) return mostrarAviso('La base de datos todavía está cargando.');
 
-        const lunes = new Date(d.setDate(diff));
-        const domingo = new Date(lunes);
+  if (boton.dataset.armado !== '1') {
+    armarBoton(boton, textoArmado, textoNormal, ms);
+    return;
+  }
+  const tx = estado.db.transaction(['jornadas', 'tarifas'], 'readwrite');
+  accion(tx);
+  tx.oncomplete = () => {
+    resetearBoton(boton, textoNormal);
+    alBorrar();
+  };
+  tx.onerror = tx.onabort = () => {
+    resetearBoton(boton, textoNormal);
+    mostrarAviso('No se pudo borrar. Intentá de nuevo.');
+  };
+}
 
-        domingo.setDate(lunes.getDate() + 6);
-
-        const opciones = { month: 'short', day: 'numeric' };
-
-        return `${lunes.toLocaleDateString('es-CR', opciones)} - ${domingo.toLocaleDateString('es-CR', opciones)}`;
-    }
-
-    function getLunesDate(fechaStr) {
-        const d = new Date(fechaStr + 'T00:00:00');
-        const day = d.getDay();
-        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-
-        return new Date(d.setDate(diff));
-    }
-
-    // Mes abreviado: nov 26
-    function getMesAnio(fechaStr) {
-        const d = new Date(fechaStr + 'T00:00:00');
-
-        const meses = [
-            'ene', 'feb', 'mar', 'abr',
-            'may', 'jun', 'jul', 'ago',
-            'sep', 'oct', 'nov', 'dic'
-        ];
-
-        return `${meses[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`;
-    }
-
-    // Fecha de inicio de semana: 2 nov
-    function getEtiquetaSemana(fechaStr) {
-        const lunes = getLunesDate(fechaStr);
-
-        const dia = lunes.getDate();
-
-        const meses = [
-            'ene', 'feb', 'mar', 'abr',
-            'may', 'jun', 'jul', 'ago',
-            'sep', 'oct', 'nov', 'dic'
-        ];
-
-        return `${dia} ${meses[lunes.getMonth()]}`;
-    }
-
-    // ELIMINAR JORNADA
-    let indicePendienteEliminar = null;
-
-    function eliminarJornada(indice) {
-        indicePendienteEliminar = indice;
-
-        document.getElementById('confirmarEliminar').style.display = 'flex';
-    }
-
-    document.getElementById('btnConfirmarEliminar').addEventListener('click', async function() {
-        if (indicePendienteEliminar === null) return;
-
-        const registro = registros[indicePendienteEliminar];
-
-        const { error } = await supabaseClient
-            .from('Ganancias')
-            .delete()
-            .eq('id', registro.id);
-
-        if (error) {
-            console.error(error);
-            alert('No se pudo eliminar la jornada. Intenta de nuevo.');
-            return;
-        }
-
-        registros.splice(indicePendienteEliminar, 1);
-
-        indicePendienteEliminar = null;
-
-        document.getElementById('confirmarEliminar').style.display = 'none';
-
-        actualizarResumenes();
+function borrarTodo(boton) {
+  confirmarBorrado(boton, '⚠️ ¿SEGURO? TOCÁ DE NUEVO', '🗑️ BORRAR TODO EL HISTORIAL', 2800,
+    tx => {
+      tx.objectStore('jornadas').clear();
+      tx.objectStore('tarifas').clear();
+    },
+    () => {
+      estado.filtroTipo = 'todos';
+      estado.filtroValor = '';
+      $('filtroTipo').value = 'todos';
+      limpiarFormulario();
+      cargarDatos(() => {
+        mostrar();
+        mostrarAviso('Historial borrado');
+      });
     });
+}
 
-    document.getElementById('btnCancelarEliminar').addEventListener('click', function() {
-        indicePendienteEliminar = null;
+// ===================== EXPORTAR =====================
+function exportarArchivo() {
+  if (!estado.db) return mostrarAviso('Base de datos no lista');
 
-        document.getElementById('confirmarEliminar').style.display = 'none';
-    });
+  const respaldo = {
+    tarifas: estado.tarifas.map(({ fecha, cxk, cxm, cxgf }) => ({ fecha, cxk, cxm, cxgf })),
+    jornadas: estado.jornadas
+      .map(({ fecha, viajes, ingreso, kilometros }) => ({ fecha, viajes, ingreso, kilometros }))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha))
+  };
+  finalizarExportacion(respaldo);
+}
 
-    // ACTUALIZAR RESÚMENES
-    function actualizarResumenes() {
+async function finalizarExportacion(respaldo) {
+  const contenido = JSON.stringify(respaldo, null, 2);
+  const nombre = 'mi-control-uber-' + fechaHoy() + '.json';
+  const blob = new Blob([contenido], { type: 'application/json' });
+  const file = new File([blob], nombre, { type: 'application/json' });
 
-        const porMes = {};
-        const porSemana = {};
-
-        registros.forEach((reg, indice) => {
-
-            const mesKey = getMesAnio(reg.fecha);
-
-            const lunesDate = getLunesDate(reg.fecha);
-            const semKey = getEtiquetaSemana(reg.fecha);
-            const semTimestamp = lunesDate.getTime();
-
-            const costoGasolina = reg.kilometros * CONFIG.costoKmGasolina;
-            const montoMantenimiento = reg.kilometros * CONFIG.costoKmMantenimiento;
-            const montoGastosMensuales = reg.gananciaBruta * CONFIG.porcentajeGastosFijos;
-
-            const gananciaReal = reg.gananciaBruta
-                - costoGasolina
-                - montoMantenimiento
-                - montoGastosMensuales;
-
-            const mesDate = new Date(reg.fecha + 'T00:00:00');
-
-            const mesTimestamp = new Date(
-                mesDate.getFullYear(),
-                mesDate.getMonth(),
-                1
-            ).getTime();
-
-            if (!porMes[mesTimestamp]) {
-                porMes[mesTimestamp] = {
-                    label: mesKey,
-                    real: 0,
-                    gasolina: 0,
-                    mant: 0,
-                    fijos: 0
-                };
-            }
-
-            porMes[mesTimestamp].real += gananciaReal;
-            porMes[mesTimestamp].gasolina += costoGasolina;
-            porMes[mesTimestamp].mant += montoMantenimiento;
-            porMes[mesTimestamp].fijos += montoGastosMensuales;
-
-            if (!porSemana[semTimestamp]) {
-                porSemana[semTimestamp] = {
-                    label: semKey,
-                    real: 0,
-                    gasolina: 0,
-                    mant: 0,
-                    fijos: 0,
-                    jornadas: []
-                };
-            }
-
-            porSemana[semTimestamp].real += gananciaReal;
-            porSemana[semTimestamp].gasolina += costoGasolina;
-            porSemana[semTimestamp].mant += montoMantenimiento;
-            porSemana[semTimestamp].fijos += montoGastosMensuales;
-
-            porSemana[semTimestamp].jornadas.push({
-                ...reg,
-                indiceOriginal: indice
-            });
-        });
-
-        // RESUMEN MENSUAL
-        const tbodyMes = document.getElementById('tablaMes').querySelector('tbody');
-
-        tbodyMes.innerHTML = '';
-
-        const mesesOrdenados = Object.keys(porMes).sort((a, b) => b - a);
-
-        mesesOrdenados.forEach(timestamp => {
-
-            const datos = porMes[timestamp];
-
-            tbodyMes.innerHTML += `<tr>
-                <td>${datos.label}</td>
-                <td class="numeric monto-real">₡${Math.round(datos.real).toLocaleString()}</td>
-                <td class="numeric">₡${Math.round(datos.gasolina).toLocaleString()}</td>
-                <td class="numeric">₡${Math.round(datos.mant).toLocaleString()}</td>
-                <td class="numeric">₡${Math.round(datos.fijos).toLocaleString()}</td>
-            </tr>`;
-        });
-
-        // RESUMEN SEMANAL
-        const tbodySemana = document.getElementById('tablaSemana').querySelector('tbody');
-
-        tbodySemana.innerHTML = '';
-
-        const semanasOrdenadas = Object.keys(porSemana).sort((a, b) => b - a);
-
-        semanasOrdenadas.forEach(timestamp => {
-
-            const datos = porSemana[timestamp];
-
-            datos.jornadas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-
-            let htmlJornadas = '';
-
-            datos.jornadas.forEach(j => {
-
-                const fechaFormateada = formatearFechaDDMMYYYY(j.fecha);
-
-                htmlJornadas += `<tr>
-                    <td>${fechaFormateada}</td>
-                    <td class="numeric">${j.kilometros} km</td>
-                    <td class="numeric">₡${Math.round(j.gananciaBruta).toLocaleString()}</td>
-                    <td class="col-eliminar">
-                        <button
-                            type="button"
-                            class="btn-eliminar"
-                            data-indice="${j.indiceOriginal}">
-                            🗑️
-                        </button>
-                    </td>
-                </tr>`;
-            });
-
-            tbodySemana.innerHTML += `
-                <tr class="clickable-row" data-timestamp="${timestamp}">
-                    <td>▼ ${datos.label}</td>
-                    <td class="numeric monto-real">₡${Math.round(datos.real).toLocaleString()}</td>
-                    <td class="numeric">₡${Math.round(datos.gasolina).toLocaleString()}</td>
-                    <td class="numeric">₡${Math.round(datos.mant).toLocaleString()}</td>
-                    <td class="numeric">₡${Math.round(datos.fijos).toLocaleString()}</td>
-                </tr>
-
-                <tr id="detalle-${timestamp}" class="detalle-row">
-                    <td colspan="5">
-                        <div class="detalle-container">
-
-                            <strong>Jornadas incluidas:</strong>
-
-                            <table class="tabla-detalle">
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th class="numeric">Km</th>
-                                        <th class="numeric">Bruta</th>
-                                        <th class="col-eliminar">Eliminar</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${htmlJornadas}
-                                </tbody>
-                            </table>
-
-                        </div>
-                    </td>
-                </tr>
-            `;
-        });
-
-        // EVENTOS DEL ACORDEÓN
-        document.querySelectorAll('.clickable-row').forEach(row => {
-
-            row.addEventListener('click', function() {
-
-                const timestamp = this.getAttribute('data-timestamp');
-
-                const detalleRow = document.getElementById(`detalle-${timestamp}`);
-
-                if (
-                    detalleRow.style.display === 'none' ||
-                    detalleRow.style.display === ''
-                ) {
-                    detalleRow.style.display = 'table-row';
-                } else {
-                    detalleRow.style.display = 'none';
-                }
-            });
-        });
-
-        // EVENTOS DE LOS BOTONES ELIMINAR
-        document.querySelectorAll('.btn-eliminar').forEach(boton => {
-
-            boton.addEventListener('click', function(e) {
-
-                e.preventDefault();
-                e.stopPropagation();
-
-                const indice = parseInt(this.getAttribute('data-indice'), 10);
-
-                eliminarJornada(indice);
-            });
-        });
+  // 1. Compartir (en iOS permite "Guardar en Archivos")
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Respaldo Mi Control Uber' });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
     }
+  }
 
-    // AL INICIAR: si ya hay sesión, muestra la app; si no, muestra el login
-    async function iniciar() {
-        const { data: { session } } = await supabaseClient.auth.getSession();
+  // 2. Descarga tradicional
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 250);
+    mostrarAviso('Respaldo descargado ✅\n' + respaldo.jornadas.length + ' jornadas · ' + respaldo.tarifas.length + ' tarifas');
+  } catch {
+    mostrarAviso('No se pudo exportar el respaldo. Intentá de nuevo.');
+  }
+}
 
-        if (session) {
-            mostrarApp(true);
-            await cargarRegistros();
-        } else {
-            mostrarApp(false);
-        }
+// ===================== IMPORTAR =====================
+function estadoImp(mensaje) {
+  const el = $('estadoImportacion');
+  el.textContent = mensaje;
+  el.style.display = 'block';
+}
+
+function mostrarImportar() {
+  ocultarConfirmacion();
+  $('estadoImportacion').style.display = 'none';
+  $('inputArchivo').value = '';
+  $('inputArchivo').click();
+}
+
+function ocultarImportar() {
+  $('zonaImportar').style.display = 'none';
+  $('inputArchivo').value = '';
+  $('estadoImportacion').style.display = 'none';
+  ocultarConfirmacion();
+}
+
+function ocultarConfirmacion() {
+  estado.pendiente = null;
+  $('panelConfirmacionImportacion').style.display = 'none';
+}
+
+function cancelarImportacion() {
+  ocultarConfirmacion();
+  estadoImp('Importación cancelada. No se modificaron los registros.');
+}
+
+$('inputArchivo').addEventListener('change', e => {
+  const input = e.target;
+  const archivo = input.files && input.files[0];
+  $('zonaImportar').style.display = 'block';
+
+  if (!archivo) return estadoImp('No se seleccionó ningún archivo.');
+
+  estadoImp('Archivo seleccionado: ' + archivo.name +
+    '\nTamaño: ' + archivo.size.toLocaleString('es-CR') + ' bytes' +
+    '\n\nLeyendo archivo...');
+
+  if (archivo.size === 0) {
+    estadoImp('El archivo está vacío.');
+    input.value = '';
+    return;
+  }
+
+  const lector = new FileReader();
+  lector.onload = () => {
+    const contenido = lector.result;
+    if (typeof contenido !== 'string' || contenido.trim() === '') {
+      estadoImp('No se pudo obtener el contenido del archivo.');
+    } else {
+      estadoImp('Archivo leído correctamente ✅\nNombre: ' + archivo.name + '\n\nVerificando el respaldo...');
+      procesarRespaldo(contenido);
     }
+    input.value = '';
+  };
+  lector.onerror = () => {
+    estadoImp('Error al leer el archivo. Intentá nuevamente.');
+    mostrarAviso('No se pudo leer el archivo. Probá de nuevo.');
+    input.value = '';
+  };
+  lector.readAsText(archivo, 'UTF-8');
+});
 
-    iniciar();
+function procesarRespaldo(texto) {
+  if (!estado.db) return estadoImp('La base de datos todavía no está lista.');
 
+  let respaldo;
+  try {
+    respaldo = JSON.parse(texto);
+  } catch {
+    estadoImp('El contenido no es un JSON válido.');
+    return mostrarAviso('El texto no es un JSON válido.\n\nAsegurate de haber seleccionado el archivo de respaldo completo.');
+  }
+
+  if (!respaldo || typeof respaldo !== 'object' ||
+      !Array.isArray(respaldo.tarifas) || !Array.isArray(respaldo.jornadas)) {
+    estadoImp('Formato incorrecto. El respaldo debe tener "tarifas" y "jornadas".');
+    return mostrarAviso('Formato incorrecto.\nEl archivo debe tener "tarifas" y "jornadas".');
+  }
+
+  const tarifasEntrada = respaldo.tarifas.map(t => ({
+    fecha: t && t.fecha, cxk: Number(t && t.cxk), cxm: Number(t && t.cxm), cxgf: Number(t && t.cxgf)
+  }));
+  if (!tarifasEntrada.every(tarifaValida)) {
+    estadoImp('El respaldo contiene tarifas incorrectas.');
+    return mostrarAviso('El respaldo contiene tarifas incorrectas o incompletas.');
+  }
+
+  const errorIdx = respaldo.jornadas.findIndex(d => !jornadaValida(d));
+  if (errorIdx !== -1) {
+    estadoImp('El respaldo contiene una jornada incorrecta en la posición ' + (errorIdx + 1) + '.');
+    return mostrarAviso('El respaldo contiene datos incorrectos o incompletos.\n\nRevisá la jornada número ' + (errorIdx + 1) + '.');
+  }
+
+  estadoImp('Respaldo válido ✅\nTarifas: ' + tarifasEntrada.length + '\nJornadas: ' + respaldo.jornadas.length +
+    '\n\nComparando con los registros actuales...');
+
+  // Tarifas: solo se agregan las que son posteriores a la última tarifa local
+  let ultimaFecha = estado.tarifas.length ? estado.tarifas[estado.tarifas.length - 1].fecha : '';
+  const existentes = new Set(estado.tarifas.map(t => t.fecha));
+  const tarifasNuevas = [];
+  let tarifasOmitidas = 0;
+  tarifasEntrada.sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach(t => {
+    if (existentes.has(t.fecha) || t.fecha <= ultimaFecha) {
+      tarifasOmitidas++;
+    } else {
+      tarifasNuevas.push(t);
+      ultimaFecha = t.fecha;
+    }
+  });
+  const tarifasCombinadas = [...estado.tarifas, ...tarifasNuevas];
+
+  // Cada jornada del respaldo debe tener tarifa vigente
+  const datos = respaldo.jornadas.map(d => ({
+    fecha: d.fecha,
+    viajes: Number(d.viajes),
+    ingreso: Number(d.ingreso),
+    kilometros: Number(d.kilometros)
+  }));
+  const sinTarifa = datos.find(j => !tarifaVigente(j.fecha, tarifasCombinadas));
+  if (sinTarifa) {
+    estadoImp('Hay jornadas sin tarifa vigente. Jornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.');
+    return mostrarAviso('Hay jornadas sin tarifa vigente.\nJornada del ' + formatearFechaDMY(sinTarifa.fecha) + '.\n\nAgregá la tarifa correspondiente antes de importar.');
+  }
+
+  const claves = new Set(estado.jornadas.map(claveJornada));
+  const nuevas = [];
+  let repetidas = 0;
+  datos.forEach(j => {
+    const clave = claveJornada(j);
+    if (claves.has(clave)) {
+      repetidas++;
+    } else {
+      claves.add(clave);
+      nuevas.push(j);
+    }
+  });
+
+  if (nuevas.length === 0 && tarifasNuevas.length === 0) {
+    ocultarConfirmacion();
+    estadoImp('No hay datos nuevos para importar.\nJornadas repetidas: ' + repetidas + '\nTarifas omitidas: ' + tarifasOmitidas);
+    return mostrarAviso('No hay datos nuevos para importar.\n' + repetidas + ' jornadas ya existían en la aplicación.');
+  }
+
+  estado.pendiente = { nuevas, repetidas, tarifasNuevas, tarifasOmitidas };
+
+  $('detalleConfirmacion').textContent =
+    'Tarifas nuevas para importar: ' + tarifasNuevas.length +
+    '\nTarifas omitidas (no posteriores o ya existentes): ' + tarifasOmitidas +
+    '\n\nJornadas nuevas para importar: ' + nuevas.length +
+    '\nJornadas repetidas que se omitirán: ' + repetidas;
+
+  $('panelConfirmacionImportacion').style.display = 'block';
+  estadoImp('Respaldo verificado correctamente ✅\n\nEsperando tu confirmación para importar.');
+  $('panelConfirmacionImportacion').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function claveJornada(j) {
+  return [j.fecha, j.viajes, j.ingreso, j.kilometros].join('|');
+}
+
+function aceptarImportacion() {
+  if (!estado.pendiente || !estado.db) return;
+
+  const pendiente = estado.pendiente;
+  const boton = $('btnConfirmarImportacion');
+  const restaurarBoton = () => {
+    boton.disabled = false;
+    boton.textContent = '✅ CONFIRMAR IMPORTACIÓN';
+  };
+  boton.disabled = true;
+  boton.textContent = 'Importando...';
+
+  const tx = estado.db.transaction(['jornadas', 'tarifas'], 'readwrite');
+  pendiente.tarifasNuevas.forEach(t => tx.objectStore('tarifas').add(t));
+  pendiente.nuevas.forEach(j => tx.objectStore('jornadas').add(j));
+
+  tx.oncomplete = () => {
+    const total = pendiente.nuevas.length;
+    const tarifas = pendiente.tarifasNuevas.length;
+    const repetidas = pendiente.repetidas;
+    ocultarConfirmacion();
+    estadoImp('Importación completada correctamente ✅\nTarifas importadas: ' + tarifas +
+      '\nJornadas importadas: ' + total + '\nJornadas omitidas: ' + repetidas);
+
+    $('inputArchivo').value = '';
+    restaurarBoton();
+    cargarDatos(mostrar);
+    mostrarAviso('Importación completada correctamente ✅\n\n' +
+      'Tarifas importadas: ' + tarifas +
+      '\nJornadas importadas: ' + total +
+      '\nJornadas repetidas: ' + repetidas);
+  };
+
+  tx.onerror = () => {
+    restaurarBoton();
+    estadoImp('Error al guardar los datos. No se completó la importación.');
+  };
+  tx.onabort = () => {
+    restaurarBoton();
+    estadoImp('La operación fue cancelada. No se completó la importación.');
+  };
+}
+
+// ===================== INICIO =====================
+// Cerrar la pantalla de detalle deslizando hacia abajo (solo si la lista está arriba)
+(function () {
+  const panel = $('detallePanel');
+  let inicioY = null;
+  panel.addEventListener('touchstart', e => { inicioY = e.touches[0].clientY; }, { passive: true });
+  panel.addEventListener('touchend', e => {
+    if (inicioY === null) return;
+    const dy = e.changedTouches[0].clientY - inicioY;
+    if (dy > 80 && $('detalleLista').scrollTop === 0) cerrarDetalle();
+    inicioY = null;
+  });
+})();
+// Enter avanza entre campos de la fila nueva; en el último campo guarda el costo
+['nuevaFecha', 'nuevoCxk', 'nuevoCxm', 'nuevoCxgf'].forEach((id, i, ids) => {
+  $(id).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (i < ids.length - 1) $(ids[i + 1]).focus();
+    else agregarTarifa();
+  });
+});
+$('fecha').addEventListener('change', actualizarMontosAutomaticos);
+
+// Al hacer clic en cualquier parte del campo de fecha, se abre el calendario
+$('fecha').addEventListener('click', e => {
+  try {
+    if (e.target.showPicker) e.target.showPicker();
+  } catch {
+    // Si el navegador no permite abrir el calendario, se usa el comportamiento normal
+  }
+});
+
+// Enter avanza al siguiente campo del formulario; desde Kilómetros pasa al botón Guardar
+['fecha', 'viajes', 'ingreso', 'kilometros'].forEach((id, i, ids) => {
+  $(id).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const siguiente = i < ids.length - 1 ? $(ids[i + 1]) : $('btnGuardar');
+    siguiente.focus();
+  });
+});
+$('kilometros').addEventListener('input', actualizarMontosAutomaticos);
 </script>
-
 </body>
 </html>
