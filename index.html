@@ -31,9 +31,7 @@ small{color:var(--muted);font-size:13px}
 .tabla-tarifas th,.tabla-tarifas td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right;overflow-wrap:anywhere}
 .tabla-tarifas th{color:var(--text);font-weight:700;font-size:12px;text-align:center}
 .tabla-tarifas tfoot td{border-bottom:none}
-.btn-mas,.btn-x{width:auto;margin:0;padding:6px 10px;border-radius:9px;font-size:15px;font-weight:700}
-.btn-mas{background:var(--blue);color:#fff}
-.btn-x{background:var(--red);color:#fff}
+.btn-mas{width:auto;margin:0;padding:6px 10px;border-radius:9px;font-size:15px;font-weight:700;background:var(--blue);color:#fff}
 .acciones-fila{text-align:center;white-space:nowrap}
 .ayuda{display:block;margin-top:10px;font-size:12px;line-height:1.4}
 .tabla-tarifas input{margin:0;padding:6px 4px;font-size:13px;border-radius:8px;width:100%;min-width:0}
@@ -115,6 +113,9 @@ button:active{opacity:.85}
   .tabla-tarifas input{padding:5px 6px}
   .modal-config button{padding:11px;margin-top:8px}
 }
+.modal-confirmar{padding:20px;align-items:center}
+.modal-confirmar .modal-confirmar-caja{max-width:420px;width:100%;height:auto;max-height:none;border-radius:18px;border:1px solid var(--border);padding:22px}
+.texto-confirmar{white-space:pre-line;font-size:15px;line-height:1.5;color:var(--text);margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -133,20 +134,20 @@ button:active{opacity:.85}
   <div class="modal-config">
     <h3>⚙️ Configuración</h3>
 
-    <h4>📈 Costos x Kilómetro</h4>
+    <h4>📈 Costos por kilómetros recorrido</h4>
     <div class="tabla-wrap">
       <table class="tabla-tarifas">
         <thead>
-          <tr><th>Fecha</th><th>Gasolina</th><th>Mantenimiento</th><th>Gasto Fijo</th><th></th></tr>
+          <tr><th>Vigencia desde</th><th>Gasolina</th><th>Mantenimiento</th><th>Gasto Fijo</th><th></th></tr>
         </thead>
         <tbody id="tablaTarifas"></tbody>
         <tfoot>
           <tr>
             <td><input id="nuevaFecha" type="date"></td>
-            <td><input id="nuevoCxk" type="text" inputmode="decimal" placeholder="₡"></td>
-            <td><input id="nuevoCxm" type="text" inputmode="decimal" placeholder="₡"></td>
-            <td><input id="nuevoCxgf" type="text" inputmode="decimal" placeholder="₡"></td>
-            <td class="acciones-fila"><button type="button" class="btn-mas" onclick="agregarTarifa()">+</button> <button type="button" class="btn-x" onclick="limpiarNuevaTarifa()">X</button></td>
+            <td><input id="nuevoCxk" type="text" inputmode="decimal" placeholder="70"></td>
+            <td><input id="nuevoCxm" type="text" inputmode="decimal" placeholder="11.5"></td>
+            <td><input id="nuevoCxgf" type="text" inputmode="decimal" placeholder="11"></td>
+            <td class="acciones-fila"><button type="button" class="btn-mas" id="btnAgregarCosto">+</button></td>
           </tr>
         </tfoot>
       </table>
@@ -187,7 +188,7 @@ button:active{opacity:.85}
       <button type="button" class="btn-rojo" onclick="borrarTodo(this)">🗑️ BORRAR TODO EL HISTORIAL</button>
       <small style="text-align:center;margin-top:8px;">Tocá una vez y luego otra vez para confirmar.</small>
     </div>
-  </div>
+      </div>
 </div>
 
 <!-- FILTRO -->
@@ -274,6 +275,17 @@ button:active{opacity:.85}
     <button type="button" class="btn-cerrar-detalle" onclick="cerrarDetalle()">✕</button>
   </div>
   <div id="detalleLista" class="detalle-lista"></div>
+</div>
+
+<div id="modalConfirmar" class="modal-fondo modal-confirmar">
+  <div class="modal-config modal-confirmar-caja">
+    <h3>Confirmar</h3>
+    <p id="textoConfirmar" class="texto-confirmar"></p>
+    <div class="modal-acciones">
+      <button type="button" class="btn-gris" onclick="responderConfirmacion(false)">Cancelar</button>
+      <button type="button" class="btn-azul" id="btnAceptarConfirmar" onclick="responderConfirmacion(true)">Aceptar</button>
+    </div>
+  </div>
 </div>
 
 <div id="aviso" class="toast"></div>
@@ -420,6 +432,15 @@ function limpiarNuevaTarifa() {
 }
 
 function agregarTarifa() {
+  try {
+    guardarCostoNuevo();
+  } catch (err) {
+    mostrarAviso('No se pudo agregar el costo: ' + err.message);
+    console.error(err);
+  }
+}
+
+function guardarCostoNuevo() {
   if (!estado.db) return mostrarAviso('La base de datos todavía está cargando.');
 
   const fecha = $('nuevaFecha').value;
@@ -434,6 +455,7 @@ function agregarTarifa() {
   }
   if (![cxk, cxm, cxgf].every(esNumero)) return mostrarAviso('Ingresá los tres costos como números válidos.');
 
+  pedirConfirmacion('¿Agregar este costo?\nVigencia desde: ' + formatearFechaDMY(fecha) + '\nGasolina: ₡' + cxk + '\nMantenimiento: ₡' + cxm + '\nGasto fijo: ₡' + cxgf, () => {
   const tx = estado.db.transaction('tarifas', 'readwrite');
   tx.objectStore('tarifas').add({ fecha, cxk, cxm, cxgf });
   tx.oncomplete = () => {
@@ -444,6 +466,7 @@ function agregarTarifa() {
     });
   };
   tx.onerror = tx.onabort = () => mostrarAviso('No se pudo guardar el costo.');
+  }, 'Agregar');
 }
 
 // ===================== CONFIGURACIÓN =====================
@@ -641,7 +664,10 @@ function guardar() {
 
   // Revisión de duplicados sobre la copia en memoria, sin leer la base
   const repetida = !e && estado.jornadas.some(j => j.fecha === fecha);
-  if (repetida && !confirm('Ya existe una jornada el ' + formatearFechaCorta(fecha) + '.\n¿Querés guardar otra de todos modos?')) return;
+  if (repetida) {
+    pedirConfirmacion('Ya existe una jornada el ' + formatearFechaCorta(fecha) + '.\n¿Querés guardar otra de todos modos?', () => guardarEnDB(jornada), 'Guardar');
+    return;
+  }
 
   guardarEnDB(jornada);
 }
@@ -833,6 +859,7 @@ function confirmarBorrado(boton, textoArmado, textoNormal, ms, accion, alBorrar)
     mostrarAviso('No se pudo borrar. Intentá de nuevo.');
   };
 }
+
 
 function borrarTodo(boton) {
   confirmarBorrado(boton, '⚠️ ¿SEGURO? TOCÁ DE NUEVO', '🗑️ BORRAR TODO EL HISTORIAL', 2800,
@@ -1108,6 +1135,23 @@ function aceptarImportacion() {
   };
 }
 
+// ===================== CONFIRMACIÓN (dentro de la app) =====================
+let accionPendiente = null;
+
+function pedirConfirmacion(texto, alAceptar, textoBoton = 'Aceptar') {
+  $('textoConfirmar').textContent = texto;
+  $('btnAceptarConfirmar').textContent = textoBoton;
+  accionPendiente = alAceptar;
+  $('modalConfirmar').style.display = 'flex';
+}
+
+function responderConfirmacion(aceptar) {
+  const accion = accionPendiente;
+  accionPendiente = null;
+  $('modalConfirmar').style.display = 'none';
+  if (aceptar && accion) accion();
+}
+
 // ===================== INICIO =====================
 // Cerrar la pantalla de detalle deslizando hacia abajo (solo si la lista está arriba)
 (function () {
@@ -1121,15 +1165,16 @@ function aceptarImportacion() {
     inicioY = null;
   });
 })();
-// Enter avanza entre campos de la fila nueva; en el último campo guarda el costo
+// Enter avanza entre campos de la fila nueva; desde Gasto Fijo pasa al botón +
 ['nuevaFecha', 'nuevoCxk', 'nuevoCxm', 'nuevoCxgf'].forEach((id, i, ids) => {
   $(id).addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (i < ids.length - 1) $(ids[i + 1]).focus();
-    else agregarTarifa();
+    const siguiente = i < ids.length - 1 ? $(ids[i + 1]) : document.querySelector('.btn-mas');
+    siguiente.focus();
   });
 });
+$('btnAgregarCosto').addEventListener('click', () => agregarTarifa());
 $('fecha').addEventListener('change', actualizarMontosAutomaticos);
 
 // Al hacer clic en cualquier parte del campo de fecha, se abre el calendario
